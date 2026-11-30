@@ -22,7 +22,7 @@ namespace AnotherClient.Updates
                     try{
                         SafeFiles.NoReparse(target);if(!File.Exists(target))return;
                         string current=ReleaseTrust.HashFile(target,CancellationToken.None);
-                        if(current==next||(current!=previousHash&&current!="017d622ac5fb5465585e6ffc234f32c7820085c46e57a7f8c6e2a76f125934e9"))return;
+                        if(current==next||(current!=previousHash&&current!="017d622ac5fb5465585e6ffc234f32c7820085c46e57a7f8c6e2a76f125934e9"&&current!="6a61b42b5bf41a50510cc3783d6aa2121adf17583de2206fa078906c2a1ca7db"))return;
                         SafeFiles.WriteAtomic(target,bootstrapper);return;
                     }catch(UnauthorizedAccessException){return;}
                     catch(IOException){}

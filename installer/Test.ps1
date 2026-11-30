@@ -33,3 +33,9 @@ $clientCheckSources=@('Installer.Core.cs','Installer.ClientCheck.cs','ClientStar
 if($LASTEXITCODE -ne 0){throw 'Direct-client update tests did not compile.'}
 & $clientCheckOutput (Join-Path $fixture 'client-check')
 if($LASTEXITCODE -ne 0){throw 'Direct-client update tests failed.'}
+$uninstallOutput=Join-Path $PSScriptRoot 'build/Uninstaller.Tests.exe'
+$uninstallSources=@('Installer.Core.cs','Installer.Shell.cs','Installer.Uninstall.cs','Uninstaller.Core.cs','Uninstaller.Program.cs','Uninstaller.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
+& $compiler /nologo /target:exe /main:AnotherClient.Installer.UninstallerTests /platform:x64 /optimize+ /debug- ('/out:'+$uninstallOutput) ('/win32manifest:'+(Join-Path $PSScriptRoot 'Installer.manifest')) /r:System.dll /r:System.Core.dll /r:System.Security.dll /r:System.Net.Http.dll /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll @uninstallSources
+if($LASTEXITCODE -ne 0){throw 'Uninstaller tests did not compile.'}
+& $uninstallOutput (Join-Path $fixture 'uninstall')
+if($LASTEXITCODE -ne 0){throw 'Uninstaller tests failed.'}

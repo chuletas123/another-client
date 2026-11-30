@@ -69,6 +69,7 @@ namespace AnotherClient.Installer
                             card.CancelControl.IsEnabled=false;
                             string launcher=ShellInstallation.InstallLauncher(root,cancellation.Token);
                             ShellInstallation.InstallShortcuts(root,launcher);
+                            UninstallRegistration.Ensure(root,installed.Release.Spec.version,installed.Release.Spec.uncompressedBytes);
                             relay.Report(new StartupProgress("Starting Another Client...",100,false));relay.Flush();
                             card.CompleteAndClose();
                             if(check!=null){exit=check.Complete(installed,key)?ClientCheck.Updated:ClientCheck.ContinueCurrent;}

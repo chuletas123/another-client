@@ -22,15 +22,25 @@ namespace AnotherClient.Installer
             void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)]string path,int reserved);void Resolve(IntPtr owner,int flags);
             void SetPath([MarshalAs(UnmanagedType.LPWStr)]string path);
         }
-        internal static void Shortcut(string link,string executable,string icon,string workingDirectory)
+        internal static void Shortcut(string link,string executable,string icon,string workingDirectory,string description="Start Another Client and check for updates.")
         {
             SafeFiles.NoReparse(link);SafeFiles.EnsureDirectory(Path.GetDirectoryName(link));
             object instance=new ShellLink();
             try{
                 var shortcut=(IShellLinkW)instance;shortcut.SetPath(executable);shortcut.SetWorkingDirectory(workingDirectory);
-                shortcut.SetDescription("Start Another Client and check for updates.");shortcut.SetIconLocation(icon,0);shortcut.SetShowCmd(1);
+                shortcut.SetDescription(description);shortcut.SetIconLocation(icon,0);shortcut.SetShowCmd(1);
                 ((IPersistFile)instance).Save(link,true);
             }finally{Marshal.FinalReleaseComObject(instance);}
+        }
+        internal static void RemoveShortcut(string link,string expectedExecutable)
+        {
+            SafeFiles.NoReparse(link);if(!File.Exists(link))return;
+            object instance=new ShellLink();IntPtr text=Marshal.AllocHGlobal(32768*2);
+            try{
+                ((IPersistFile)instance).Load(link,0);((IShellLinkW)instance).GetPath(text,32768,IntPtr.Zero,4);
+                string target=Marshal.PtrToStringUni(text);
+                if(!String.IsNullOrEmpty(target)&&String.Equals(Path.GetFullPath(target),Path.GetFullPath(expectedExecutable),StringComparison.OrdinalIgnoreCase))File.Delete(link);
+            }finally{Marshal.FreeHGlobal(text);Marshal.FinalReleaseComObject(instance);}
         }
         internal static string InstallLauncher(string root,CancellationToken token)
         {
