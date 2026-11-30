@@ -22,7 +22,7 @@ namespace AnotherClient.Updates
                     try{
                         SafeFiles.NoReparse(target);if(!File.Exists(target))return;
                         string current=ReleaseTrust.HashFile(target,CancellationToken.None);
-                        if(current==next||current!=previousHash)return;
+                        if(current==next||(current!=previousHash&&current!="017d622ac5fb5465585e6ffc234f32c7820085c46e57a7f8c6e2a76f125934e9"))return;
                         SafeFiles.WriteAtomic(target,bootstrapper);return;
                     }catch(UnauthorizedAccessException){return;}
                     catch(IOException){}
@@ -53,10 +53,10 @@ namespace AnotherClient.Updates
             string expected=new Installation(root,trusted).Executable;
             return String.Equals(Path.GetFullPath(executable),expected,StringComparison.OrdinalIgnoreCase)&&ReleaseTrust.HashFile(executable,CancellationToken.None)==trusted.Spec.exeSha256;
         }
-        internal static Installation AcceptReply(byte[] reply,string root,string key,long sequence)
+        internal static Installation AcceptReply(byte[] reply,string root,string key,long sequence,bool allowRepair=false)
         {
             var release=ReleaseTrust.Verify(reply,key);
-            if(release.Spec.sequence<=sequence)throw new IOException("An update did not provide a newer version.");
+            if(release.Spec.sequence<sequence||(!allowRepair&&release.Spec.sequence==sequence))throw new IOException("An update did not provide a newer version.");
             var installation=new Installation(root,release);
             InstallerEngine.VerifyFolder(Path.GetDirectoryName(installation.Executable),release.Spec,CancellationToken.None,false);return installation;
         }
@@ -72,7 +72,7 @@ namespace AnotherClient.Updates
                 string key=System.Text.Encoding.UTF8.GetString(Resource("AnotherClient.UpdatePublicKey"));
                 var client=Assembly.GetEntryAssembly();string executable=client.Location;long sequence=CurrentSequence(client);
                 try{if(AcceptHandoff(passport,root,executable,key,sequence)){
-                    RefreshInstalledLauncher(root,Resource("AnotherClient.UpdateBootstrapper"),"017d622ac5fb5465585e6ffc234f32c7820085c46e57a7f8c6e2a76f125934e9");
+                    RefreshInstalledLauncher(root,Resource("AnotherClient.UpdateBootstrapper"),"ebcf707c16b43cb8d9a332545f2f270c773c37a3d0d4d94ebcc7751882d56b60");
                     return false;
                 }}catch(Exception e){if(e is OutOfMemoryException)throw;}
                 byte[] bootstrapper=Resource("AnotherClient.UpdateBootstrapper");string hash=ReleaseTrust.Hash(bootstrapper);
@@ -89,7 +89,7 @@ namespace AnotherClient.Updates
                 if(code==ClientCheck.ContinueCurrent)return false;
                 if(code==0)return true; // User cancelled or another update already owns the installer.
                 if(code!=ClientCheck.Updated||!File.Exists(reply)||new FileInfo(reply).Length>65536)return false;
-                byte[] envelope=File.ReadAllBytes(reply);var installation=AcceptReply(envelope,root,key,sequence);
+                byte[] envelope=File.ReadAllBytes(reply);var installation=AcceptReply(envelope,root,key,sequence,true);
                 var launch=new ProcessStartInfo(installation.Executable){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(installation.Executable)};
                 string encoded=Convert.ToBase64String(envelope);if(encoded.Length<=8192)launch.EnvironmentVariables[Passport]=encoded;
                 using(var process=Process.Start(launch)){return process!=null;}

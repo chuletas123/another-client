@@ -24,7 +24,7 @@ namespace AnotherClient.Installer
         }
         private static Source Package(int sequence)
         {
-            var files=new Dictionary<string,byte[]>{{"Another Client.exe",Encoding.UTF8.GetBytes("fixture-"+sequence)},{"ac-player.json",Encoding.UTF8.GetBytes("{}")}};
+            var files=new Dictionary<string,byte[]>{{"Another Client.exe",Encoding.UTF8.GetBytes("fixture-"+sequence)},{"ac-player.json",Encoding.UTF8.GetBytes("{}")},{"2026E/content/fixture.txt",Encoding.UTF8.GetBytes("nested asset "+sequence)}};
             var manifest=Encoding.UTF8.GetBytes(ReleaseTrust.Json.Serialize(new{accountsCopied=false,privateKeysCopied=false,files=files.ToDictionary(p=>p.Key,p=>ReleaseTrust.Hash(p.Value))}));
             files.Add("client-manifest.json",manifest);string archive=Path.Combine(root,Guid.NewGuid().ToString("N")+".zip");
             using(var stream=File.Create(archive))using(var zip=new ZipArchive(stream,ZipArchiveMode.Create))foreach(var pair in files)using(var output=zip.CreateEntry("fixture/"+pair.Key).Open())output.Write(pair.Value,0,pair.Value.Length);
@@ -75,6 +75,13 @@ namespace AnotherClient.Installer
                     Check(!ClientStartupUpdates.AcceptHandoff(passport,install,Path.Combine(root,"other.exe"),key,4),"handoff path bound to version directory");
                     Check(!ClientStartupUpdates.AcceptHandoff(null,install,prepared.Executable,key,4),"normal startup has no bypass");
                     Check(!ClientStartupUpdates.AcceptHandoff(new string('x',8193),install,prepared.Executable,key,4),"handoff size bounded");
+                    string nested=Path.Combine(Path.GetDirectoryName(prepared.Executable),"2026E/content/fixture.txt");File.Delete(nested);
+                    var repair=ClientCheck.Read(Args(4,Reply(install)),install,key,source);
+                    Check(repair.Needed(install,key,source),"same-version direct startup detects a missing nested asset");
+                    var restored=engine.Prepare(CancellationToken.None).GetAwaiter().GetResult();engine.Commit(restored,CancellationToken.None);
+                    Check(File.Exists(nested)&&repair.Complete(restored,key),"same-version repair writes a verified restart reply");
+                    Check(ClientStartupUpdates.AcceptReply(File.ReadAllBytes(repair.Reply),install,key,4,true).Executable==restored.Executable,"explicit repair handoff accepts the same verified version");
+                    Check(!ClientCheck.Read(Args(4,Reply(install)),install,key,source).Needed(install,key,source),"successful repair does not loop on the next start");
                     var offlineWithNew=ClientCheck.Read(Args(3,Reply(install)),install,key,offline);Check(offlineWithNew.Needed(install,key,offline),"verified installed update available while offline");
                     File.WriteAllText(prepared.Executable,"modified");Check(!ClientStartupUpdates.AcceptHandoff(passport,install,prepared.Executable,key,4),"modified new executable does not receive a bypass");
                     Reject(()=>ClientStartupUpdates.AcceptReply(source.Value,install,key,3),"modified installed reply not launched");

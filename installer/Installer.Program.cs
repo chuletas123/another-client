@@ -60,7 +60,8 @@ namespace AnotherClient.Installer
                             var components=new WindowsComponents();
                             if(!components.FrameworkReady)throw new IOException("Another Client requires .NET Framework 4.8 or later. Install it from https://dotnet.microsoft.com/download/dotnet-framework/net48 and try again.");
                             var installed=await Task.Run(()=>engine.Prepare(cancellation.Token));
-                            if(check!=null&&installed.Release.Spec.sequence<=check.Sequence){exit=ClientCheck.ContinueCurrent;card.CompleteAndClose();return;}
+                            if(check!=null&&installed.Release.Spec.sequence<check.Sequence){exit=ClientCheck.ContinueCurrent;card.CompleteAndClose();return;}
+                            if(engine.LastWarning!=null)MessageBox.Show(engine.LastWarning,"Another Client",MessageBoxButton.OK,MessageBoxImage.Warning);
                             await Task.Run(()=>ComponentInstallation.Ensure(installed,components,p=>relay.Report(new StartupProgress(engine.IsUpdating?"Updating Another Client...":p.Message,p.Percent,p.Indeterminate)),busy=>app.Dispatcher.Invoke(()=>card.CancelControl.IsEnabled=!busy),cancellation.Token));
                             await Task.Run(()=>engine.Commit(installed,cancellation.Token));
                             cancellation.Token.ThrowIfCancellationRequested();

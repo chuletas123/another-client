@@ -28,11 +28,13 @@ namespace AnotherClient.Installer
         {
             var engine=new InstallerEngine(root,key,transport,null);var local=engine.Installed();
             if(local!=null&&local.Release.Spec.sequence>Sequence)return true;
+            var known=engine.KnownRelease();
+            if(local==null&&known!=null&&known.Spec.sequence>=Sequence)return true;
             return Feed!=null&&ReleaseTrust.Verify(Feed,key).Spec.sequence>Sequence;
         }
         internal bool Complete(Installation installation,string key)
         {
-            if(installation.Release.Spec.sequence<=Sequence)return false;
+            if(installation.Release.Spec.sequence<Sequence)return false;
             var release=ReleaseTrust.Verify(installation.Release.Envelope,key);
             InstallerEngine.VerifyFolder(Path.GetDirectoryName(installation.Executable),release.Spec,CancellationToken.None,false);
             SafeFiles.WriteAtomic(Reply,release.Envelope);return true;

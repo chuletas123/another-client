@@ -6,9 +6,9 @@ Los paquetes completos y el instalador se distribuyen mediante **GitHub Releases
 
 ## Versión preparada
 
-El paquete actual es **alpha 1.5.11**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/alpha-1.5.11/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows.
+El paquete actual es **alpha 1.5.12**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/alpha-1.5.12/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows.
 
-Esta versión sincroniza Discord, el título y el icono de la ventana con la experiencia activa. Añade indicadores de notificaciones con el arcoíris de Play y muestra las amistades mutuas antes de las demás listas cuando existen.
+Esta versión corrige las previews de avatar que se quedaban con una apariencia anterior. Ordena las importaciones del editor R6, descarta resultados antiguos del perfil y refresca las miniaturas después del guardado confirmado. Conserva R15, cabezas dinámicas, maquillaje y las funciones de la versión anterior. Incluye diagnósticos de arranque en inglés y reparación completa de archivos faltantes o dañados desde un paquete firmado.
 
 El instalador descarga el cliente completo, lo verifica y crea **Ac player** en el escritorio. Tanto ese acceso directo como el propio **Another Client.exe** comprueban las actualizaciones antes de cargar el cliente. Si hay una nueva versión, muestran **Updating Another Client...** durante la descarga, verificación e instalación y después abren la versión nueva.
 

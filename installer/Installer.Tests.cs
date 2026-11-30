@@ -45,7 +45,7 @@ namespace AnotherClient.Installer
         {
             internal Package Package;internal bool Offline,Corrupt;internal int Downloads,Feeds;internal Action DownloadStarted;
             public Task<byte[]> Feed(CancellationToken token){Feeds++;token.ThrowIfCancellationRequested();if(Offline)throw new IOException("Fixture offline");return Task.FromResult(Package.Envelope);}
-            public Task Download(ReleaseSpec spec,string target,Action<long> progress,CancellationToken token){Downloads++;if(DownloadStarted!=null)DownloadStarted();token.ThrowIfCancellationRequested();File.Copy(Package.Zip,target);if(Corrupt){using(var stream=new FileStream(target,FileMode.Open,FileAccess.Write))stream.WriteByte(0x13);}progress(spec.archiveBytes);return Task.FromResult(0);}
+            public Task Download(ReleaseSpec spec,string target,Action<long> progress,CancellationToken token){Downloads++;if(DownloadStarted!=null)DownloadStarted();token.ThrowIfCancellationRequested();if(Offline)throw new IOException("Fixture offline");File.Copy(Package.Zip,target);if(Corrupt){using(var stream=new FileStream(target,FileMode.Open,FileAccess.Write))stream.WriteByte(0x13);}progress(spec.archiveBytes);return Task.FromResult(0);}
         }
         private sealed class Handler:HttpMessageHandler
         {
@@ -77,6 +77,52 @@ namespace AnotherClient.Installer
         }
         private static Installation Prepare(InstallerEngine engine,CancellationToken token=default(CancellationToken)){return engine.Prepare(token).GetAwaiter().GetResult();}
         private static string Fresh(){return Path.Combine(directory,Guid.NewGuid().ToString("N"));}
+        private static void VerifyMessage(Action action,string file,string reason)
+        {
+            try{action();}catch(IOException error){Check(error.Message.Contains("File: "+file)&&error.Message.Contains("Reason: ")&&error.Message.Contains(reason),"specific English file failure: "+file+" / "+reason);return;}
+            throw new Exception("Expected file verification failure: "+file);
+        }
+        private static void IntegrityMessages(Package package)
+        {
+            string folder=Fresh();Directory.CreateDirectory(folder);
+            InstallerEngine.Extract(package.Zip,folder,package.Spec,CancellationToken.None,n=>{});
+            string relative="2026E/content/hello.txt",file=SafeFiles.Child(folder,relative);byte[] original=File.ReadAllBytes(file);
+            File.WriteAllText(file,"damaged nested asset");
+            VerifyMessage(()=>InstallerEngine.VerifyFolder(folder,package.Spec,CancellationToken.None,true),relative,"checksum mismatch");
+            File.WriteAllBytes(file,original);
+            using(var locked=new FileStream(file,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+                VerifyMessage(()=>InstallerEngine.VerifyFolder(folder,package.Spec,CancellationToken.None,true),relative,"locked by another process");
+            File.Delete(file);
+            VerifyMessage(()=>InstallerEngine.VerifyFolder(folder,package.Spec,CancellationToken.None,true),relative,"file is missing");
+            File.WriteAllBytes(file,original);
+            string manifest=Path.Combine(folder,"client-manifest.json");byte[] raw=File.ReadAllBytes(manifest);
+            File.WriteAllText(manifest,"{}");
+            VerifyMessage(()=>InstallerEngine.VerifyFolder(folder,package.Spec,CancellationToken.None,true),"client-manifest.json","manifest verification failed");
+            File.Delete(manifest);
+            VerifyMessage(()=>InstallerEngine.VerifyFolder(folder,package.Spec,CancellationToken.None,true),"client-manifest.json","file is missing");
+            File.WriteAllBytes(manifest,raw);
+            using(var cancellation=new CancellationTokenSource()){
+                cancellation.Cancel();bool stopped=false;try{InstallerEngine.VerifyFolder(folder,package.Spec,cancellation.Token,true);}catch(OperationCanceledException){stopped=true;}
+                Check(stopped,"verification cancellation remains cancellation, not a file error");
+            }
+            InstallerEngine.VerifyFolder(folder,package.Spec,CancellationToken.None,true);Check(true,"restored files pass full verification");
+        }
+        private static void RepairSameVersion()
+        {
+            string installRoot=Fresh();var latest=Make(8);var older=Make(7);var source=new Transport{Package=latest};
+            var engine=new InstallerEngine(installRoot,key,source,p=>{});var installed=Prepare(engine);
+            string folder=Path.GetDirectoryName(installed.Executable),file=Path.Combine(folder,"2026E/content/hello.txt");byte[] expected=File.ReadAllBytes(file);
+            File.Delete(file);Check(engine.Installed()==null,"startup verification detects a deleted nested asset");
+            source.Offline=true;var repaired=Prepare(engine);Check(repaired.Release.Spec.sequence==8&&File.ReadAllBytes(file).SequenceEqual(expected),"offline signed cache restores a deleted file without a version change");
+            Check(source.Downloads==1,"cached repair does not download again");
+            source.Offline=false;source.Package=older;File.WriteAllText(file,"bad nested file");
+            repaired=Prepare(engine);Check(repaired.Release.Spec.sequence==8&&File.ReadAllBytes(file).SequenceEqual(expected),"older feed cannot downgrade a damaged newer installation");
+            source.Package=latest;string cache=Path.Combine(installRoot,"Installer/Downloads",latest.Spec.archiveSha256+".zip");File.WriteAllText(cache,"bad cached package");File.Delete(file);
+            repaired=Prepare(engine);Check(File.ReadAllBytes(file).SequenceEqual(expected)&&source.Downloads==2,"invalid archive cache is redownloaded before repair");
+            File.Delete(cache);File.Delete(file);source.Offline=true;
+            VerifyMessage(()=>Prepare(engine),"2026E/content/hello.txt","file is missing");
+            Check(engine.Installed()==null,"failed repair never launches or activates incomplete files");
+        }
         internal static int Main(string[] args)
         {
             AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling",false);
@@ -91,8 +137,14 @@ namespace AnotherClient.Installer
                     Reject(()=>SafeFiles.DeleteOwnedTree(directory,directory),"delete parent fixture");
                     var first=Make(1);Check(ReleaseTrust.Verify(first.Envelope,key).Spec.sequence==1,"trusted signature");
                     Network(first);
+                    IntegrityMessages(first);
+                    RepairSameVersion();
                     string deferredRoot=Fresh();var deferredSource=new Transport{Package=first};var deferredEngine=new InstallerEngine(deferredRoot,key,deferredSource,p=>{},true);
                     var prepared=Prepare(deferredEngine);Check(deferredEngine.Installed()==null,"new client waits for component validation before activation");
+                    string changedAsset=Path.Combine(Path.GetDirectoryName(prepared.Executable),"2026E/content/hello.txt");byte[] stagedAsset=File.ReadAllBytes(changedAsset);
+                    File.WriteAllText(changedAsset,"changed after extraction");
+                    VerifyMessage(()=>deferredEngine.Commit(prepared,CancellationToken.None),"2026E/content/hello.txt","checksum mismatch");
+                    Check(deferredEngine.Installed()==null,"changed nested files cannot be activated");File.WriteAllBytes(changedAsset,stagedAsset);
                     deferredEngine.Commit(prepared,CancellationToken.None);Check(deferredEngine.Installed().Release.Spec.sequence==1,"component-ready installation can activate");
                     deferredSource.Package=Make(2);var update=Prepare(deferredEngine);Check(deferredEngine.Installed().Release.Spec.sequence==1,"update preparation preserves active version");
                     using(var cancelledCommit=new CancellationTokenSource()){
