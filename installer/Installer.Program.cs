@@ -25,9 +25,9 @@ namespace AnotherClient.Installer
         {
             AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling",false);
             AppContext.SetSwitch("Switch.System.IO.BlockLongPaths",false);
-            bool created;
-            using(var single=new Mutex(true,"Local\\AnotherClient.Installer."+WindowsIdentity.GetCurrent().User.Value,out created)){
-                if(!created)return 0;
+            using(var single=new Mutex(false,"Local\\AnotherClient.Installer."+WindowsIdentity.GetCurrent().User.Value)){
+                bool acquired;try{acquired=single.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
+                if(!acquired)return 0;
                 try{return Run(args);}
                 catch(Exception e){MessageBox.Show("Another Client could not be installed.\n\n"+e.Message,"Another Client",MessageBoxButton.OK,MessageBoxImage.Error);return 1;}
                 finally{single.ReleaseMutex();}

@@ -29,7 +29,7 @@ $options+=('/resource:'+(Join-Path $output 'Uninstall.exe')+',AnotherClient.Unin
 & $compiler @options @refs @sources
 if($LASTEXITCODE -ne 0){throw 'Installer compilation failed.'}
 $updateSources=@('Installer.Core.cs','Installer.ClientCheck.cs','ClientStartupUpdates.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
-$updateOptions=@('/nologo','/target:library','/platform:x64','/optimize+','/debug-',('/out:'+(Join-Path $output 'AnotherClient.Updates.dll')),('/resource:'+(Join-Path $output 'AnotherClientSetup.exe')+',AnotherClient.UpdateBootstrapper'),('/resource:'+(Join-Path $assets 'update-public.xml')+',AnotherClient.UpdatePublicKey'))
+$updateOptions=@('/nologo','/target:library','/platform:x64','/optimize+','/debug-',('/out:'+(Join-Path $output 'AnotherClient.Updates.dll')),('/resource:'+(Join-Path $output 'AnotherClientSetup.exe')+',AnotherClient.UpdateBootstrapper'),('/resource:'+(Join-Path $output 'Uninstall.exe')+',AnotherClient.Uninstaller'),('/resource:'+(Join-Path $assets 'update-public.xml')+',AnotherClient.UpdatePublicKey'))
 & $compiler @updateOptions @baseRefs @updateSources
 if($LASTEXITCODE -ne 0){throw 'Client update bridge compilation failed.'}
 Get-FileHash -LiteralPath (Join-Path $output 'AnotherClientSetup.exe') -Algorithm SHA256

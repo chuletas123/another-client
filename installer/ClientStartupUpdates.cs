@@ -12,7 +12,7 @@ namespace AnotherClient.Updates
     public static class ClientStartupUpdates
     {
         private const string Passport="ANOTHER_CLIENT_VERIFIED_UPDATE";
-        internal static Task RefreshInstalledLauncher(string root,byte[] bootstrapper,string previousHash)
+        internal static Task RefreshInstalledLauncher(string root,byte[] bootstrapper,string previousHash,byte[] uninstaller=null,string previousUninstallerHash="3feb44e9013032961ea45a6c826c419d864d728405ccbb60c588a35b836cc1f4")
         {
             // Upgrade only the known installer-owned launcher, after a verified handoff.
             // The old setup may still be exiting: bounded retries never delay the client UI.
@@ -22,8 +22,16 @@ namespace AnotherClient.Updates
                     try{
                         SafeFiles.NoReparse(target);if(!File.Exists(target))return;
                         string current=ReleaseTrust.HashFile(target,CancellationToken.None);
-                        if(current==next||(current!=previousHash&&current!="017d622ac5fb5465585e6ffc234f32c7820085c46e57a7f8c6e2a76f125934e9"&&current!="6a61b42b5bf41a50510cc3783d6aa2121adf17583de2206fa078906c2a1ca7db"))return;
-                        SafeFiles.WriteAtomic(target,bootstrapper);return;
+                        if(current!=next){
+                            if(current!=previousHash&&current!="017d622ac5fb5465585e6ffc234f32c7820085c46e57a7f8c6e2a76f125934e9"&&current!="6a61b42b5bf41a50510cc3783d6aa2121adf17583de2206fa078906c2a1ca7db")return;
+                            SafeFiles.WriteAtomic(target,bootstrapper);
+                        }
+                        if(uninstaller!=null){
+                            string removal=SafeFiles.Child(root,"Uninstall.exe");SafeFiles.NoReparse(removal);
+                            string expected=ReleaseTrust.Hash(uninstaller),old=File.Exists(removal)?ReleaseTrust.HashFile(removal,CancellationToken.None):null;
+                            if(old!=expected&&(old==null||old==previousUninstallerHash))SafeFiles.WriteAtomic(removal,uninstaller);
+                        }
+                        return;
                     }catch(UnauthorizedAccessException){return;}
                     catch(IOException){}
                     await Task.Delay(250).ConfigureAwait(false);
@@ -72,7 +80,7 @@ namespace AnotherClient.Updates
                 string key=System.Text.Encoding.UTF8.GetString(Resource("AnotherClient.UpdatePublicKey"));
                 var client=Assembly.GetEntryAssembly();string executable=client.Location;long sequence=CurrentSequence(client);
                 try{if(AcceptHandoff(passport,root,executable,key,sequence)){
-                    RefreshInstalledLauncher(root,Resource("AnotherClient.UpdateBootstrapper"),"ebcf707c16b43cb8d9a332545f2f270c773c37a3d0d4d94ebcc7751882d56b60");
+                    RefreshInstalledLauncher(root,Resource("AnotherClient.UpdateBootstrapper"),"1dd0dce82474311ef3a2ad8f2e18d8dd0e4f747c1ae3324d80ada3ad46945bff",Resource("AnotherClient.Uninstaller"));
                     return false;
                 }}catch(Exception e){if(e is OutOfMemoryException)throw;}
                 byte[] bootstrapper=Resource("AnotherClient.UpdateBootstrapper");string hash=ReleaseTrust.Hash(bootstrapper);

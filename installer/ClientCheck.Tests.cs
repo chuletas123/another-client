@@ -49,6 +49,14 @@ namespace AnotherClient.Installer
                 File.WriteAllBytes(launcher,Encoding.UTF8.GetBytes("unknown user file"));ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher)).GetAwaiter().GetResult();
                 Check(Encoding.UTF8.GetString(File.ReadAllBytes(launcher))=="unknown user file","unknown launcher bytes preserved");
                 string absent=Path.Combine(root,"portable-no-launcher");ClientStartupUpdates.RefreshInstalledLauncher(absent,newLauncher,ReleaseTrust.Hash(oldLauncher)).GetAwaiter().GetResult();Check(!Directory.Exists(absent),"portable update does not create installation launcher");
+                byte[] oldRemoval=Encoding.UTF8.GetBytes("known old uninstaller"),newRemoval=Encoding.UTF8.GetBytes("corrected uninstaller");string removal=Path.Combine(launcherRoot,"Uninstall.exe");
+                File.WriteAllBytes(launcher,oldLauncher);File.WriteAllBytes(removal,oldRemoval);
+                ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval)).GetAwaiter().GetResult();
+                Check(File.ReadAllBytes(launcher).SequenceEqual(newLauncher)&&File.ReadAllBytes(removal).SequenceEqual(newRemoval),"verified handoff upgrades both old setup and old uninstaller");
+                File.Delete(removal);ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval)).GetAwaiter().GetResult();
+                Check(File.ReadAllBytes(removal).SequenceEqual(newRemoval),"current setup still repairs a missing uninstaller");
+                File.WriteAllText(removal,"foreign uninstaller");ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval)).GetAwaiter().GetResult();
+                Check(File.ReadAllText(removal)=="foreign uninstaller","unknown uninstaller bytes are preserved");
                 using(rsa=new RSACryptoServiceProvider(3072)){
                     rsa.PersistKeyInCsp=false;key=rsa.ToXmlString(false);string install=Path.Combine(root,"installed");var source=Package(4);
                     Check(ClientCheck.Read(new string[0],install,key,source)==null,"normal setup mode unaffected");

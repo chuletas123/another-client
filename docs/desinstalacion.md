@@ -31,3 +31,11 @@ rechazan enlaces de directorio. La copia temporal del desinstalador se limpia al
 terminar mediante un proceso oculto que solo conoce sus dos archivos temporales.
 Las pruebas usan directorios, claves de registro y procesos sintéticos; no
 desinstalan la aplicación del usuario ni abren sus cuentas.
+
+## Corrección de progreso en setup 1.0.7
+
+La ventana de progreso aparece antes de comprobar procesos. Esa comprobación usa consultas ligeras de la ruta del ejecutable y trabaja fuera del hilo de la interfaz. La ventana indica la búsqueda de componentes, la comprobación de permisos y el borrado. El progreso conserva solo el último estado para evitar acumular miles de callbacks en la interfaz.
+
+La exclusión del actualizador comprueba si el mutex está realmente ocupado; acepta uno existente que esté libre y recupera uno abandonado. No elimina componentes mientras otro instalador mantiene el bloqueo. La confirmación Yes/No, la validación de rutas y la conservación del registro del dispositivo permanecen obligatorias.
+
+La entrega verificada de la actualización sustituye también el setup1.0.6 y su desinstalador conocido. Así, una actualización automática recibe la corrección sin tener que descargar el nuevo setup manualmente. No sobrescribe ejecutables con huellas ajenas a las versiones reconocidas.

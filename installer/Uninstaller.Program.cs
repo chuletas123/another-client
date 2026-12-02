@@ -47,21 +47,35 @@ namespace AnotherClient.Installer
             // WinForms MessageBox button captions are localized by Windows.
             // This fixed English dialog always labels its buttons Yes and No.
             if(!Confirm())return 0;
-            bool created;using(var mutex=new Mutex(true,"Local\\AnotherClient.Installer."+WindowsIdentity.GetCurrent().User.Value,out created)){
-                if(!created)throw new IOException("Another Client is installing or updating. Please try again after it finishes.");
+            using(var mutex=new Mutex(false,"Local\\AnotherClient.Installer."+WindowsIdentity.GetCurrent().User.Value)){
+                bool acquired=TryAcquire(mutex);
+                if(!acquired)throw new IOException("Another Client is installing or updating. Please try again after it finishes.");
                 try{
-                    if(UninstallPlan.RunningInside(root))throw new IOException("Please close Another Client before uninstalling it, then try again.");
                     using(var form=new Form{Text="Another Client",ClientSize=new Size(430,110),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ControlBox=false}){
-                        var label=new Label{Text="Uninstalling Another Client...",AutoSize=true,Left=24,Top=24};
-                        var bar=new ProgressBar{Left=24,Top=58,Width=382,Height=20,Minimum=0,Maximum=100};form.Controls.Add(label);form.Controls.Add(bar);Exception failure=null;
+                        var label=new Label{Text="Checking for running components...",AutoSize=true,Left=24,Top=24};
+                        var bar=new ProgressBar{Left=24,Top=58,Width=382,Height=20,Minimum=0,Maximum=100,Style=ProgressBarStyle.Marquee};form.Controls.Add(label);form.Controls.Add(bar);Exception failure=null;
+                        var state=new UninstallProgressState();state.Report(label.Text,-1);
+                        using(var timer=new System.Windows.Forms.Timer{Interval=100}){
+                        timer.Tick+=delegate{string message;int percent;state.Read(out message,out percent);label.Text=message;bar.Style=percent<0?ProgressBarStyle.Marquee:ProgressBarStyle.Continuous;if(percent>=0)bar.Value=percent;};
                         form.Shown+=async delegate{
-                            try{await Task.Run(()=>UninstallPlan.Build(root).Remove(()=>true,p=>form.BeginInvoke(new Action(()=>bar.Value=p)),()=>{}));UninstallRegistration.Remove(root);}
+                            timer.Start();
+                            try{await Task.Run(()=>{
+                                if(UninstallPlan.RunningInside(root))throw new IOException("Please close Another Client before uninstalling it, then try again.");
+                                var plan=UninstallPlan.Build(root,count=>state.Report("Finding installed components... "+count,-1));
+                                plan.Remove(()=>true,p=>state.Report("Removing Another Client components...",p),()=>{},
+                                    (done,total)=>state.Report("Checking component permissions... "+done+" / "+total,-1));
+                            });state.Report("Removing Windows shortcuts...",99);UninstallRegistration.Remove(root);}
                             catch(Exception error){failure=error;}finally{form.Close();}
                         };form.ShowDialog();if(failure!=null)throw failure;
+                        }
                     }
                     MessageBox.Show(UninstallPlan.Complete,"Another Client",MessageBoxButtons.OK,MessageBoxIcon.Information);return 0;
                 }finally{mutex.ReleaseMutex();}
             }
+        }
+        internal static bool TryAcquire(Mutex mutex)
+        {
+            try{return mutex.WaitOne(0);}catch(AbandonedMutexException){return true;}
         }
         internal static bool Confirm()
         {
@@ -88,5 +102,11 @@ namespace AnotherClient.Installer
                 }
             }catch{ /* A leftover temporary helper must not undo uninstall or remove any unrelated file. */ }
         }
+    }
+    internal sealed class UninstallProgressState
+    {
+        private readonly object gate=new object();private string message;private int percent;
+        internal void Report(string value,int completion){lock(gate){message=value;percent=Math.Max(-1,Math.Min(100,completion));}}
+        internal void Read(out string value,out int completion){lock(gate){value=message;completion=percent;}}
     }
 }

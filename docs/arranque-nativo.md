@@ -13,3 +13,13 @@ Los diagnósticos en inglés distinguen una tabla aún no publicada, lecturas in
 La prueba controlada reprodujo el mensaje original con una tabla publicada después de 16,2 segundos: la versión anterior agotó el plazo y la nueva completó la inicialización. Pasaron 48 comprobaciones de inicialización, 90 de plazos y cancelación, 179 de control de procesos y la integridad de los 2.752 archivos del paquete. Solo se iniciaron procesos sintéticos.
 
 No se dispone de una captura técnica de los equipos que presentaron el error. Su duración y causa concreta requieren una prueba allí; las comprobaciones aisladas no sustituyen esa validación.
+
+## Alpha 1.5.19: recursos y compatibilidad de inicio
+
+El inventario público de imágenes puede variar con las experiencias: se requieren seis imágenes integradas y se admite arte de experiencias hasta un máximo de32 recursos. Todos conservan controles de origen, ruta, versión SHA256, tamaño, MIME y firma de imagen. Se corrigió el rechazo del inventario actual de21 imágenes por exigir exactamente17.
+
+El lanzador conserva el handle de sus procesos antes de reanudarlos. Identifica el hijo mediante el archivo real, su Job privado y el padre del kernel, sin depender de cambios del reloj. Si un proceso termina, el aviso conserva el código real; un cierre nativo auténtico no se presenta como éxito.
+
+La tabla de verificación interpreta sus identificadores Int32 sin mezclar el relleno de alineación, exige las cuatro claves originales y relee una instantánea estable antes de escribir. La anchura se infiere del contrato del wrapper; no se dispone de una traza de los equipos afectados. Los errores incluyen etapa y recuento observado en inglés. Windows10 toma la ruta de fondo sólido antes de consultar APIs opcionales.
+
+Las pruebas dirigidas usan procesos y archivos aislados. La comprobación visual y el arranque en los equipos Windows10/11 afectados siguen pendientes.

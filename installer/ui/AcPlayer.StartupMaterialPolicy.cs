@@ -17,6 +17,8 @@ namespace AnotherClient.Player
             try{
                 var version=new NativeVersion{Size=(uint)Marshal.SizeOf(typeof(NativeVersion)),ServicePack=String.Empty};
                 if(RtlGetVersion(ref version)!=0)return false;
+                // Windows 10 uses a solid window before consulting optional DWM or theme APIs.
+                if(!Supports((int)version.Major,(int)version.Build,true,true,false,false,false))return false;
                 bool enabled;if(DwmIsCompositionEnabled(out enabled)!=0)return false;
                 var contrast=new Contrast{Size=(uint)Marshal.SizeOf(typeof(Contrast))};
                 if(!SystemParametersInfo(0x42,contrast.Size,ref contrast,0))return false;
