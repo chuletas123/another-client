@@ -30,7 +30,7 @@ def main():
         verified=subprocess.run([str(HERE/'build/Publisher.exe'),'read-channel',str(previous),str(HERE/'assets/update-public.xml')],capture_output=True,text=True,check=True)
         current=json.loads(verified.stdout)
         if args.sequence<=current['sequence']:raise ValueError('New sequence must exceed the published sequence '+str(current['sequence'])+'. Renaming a ZIP does not activate an update.')
-    roots={'Another Client.exe','Another Client.exe.config','AnotherClient.Accounts.dll','AnotherClient.Capture.dll','AnotherClient.Avatar.dll','AnotherClient.Discord.dll','AnotherClient.Registration.dll','discord-presence.json','LEEME.txt','ac-player.json','distribution-components.json','remote-services.json','client-manifest.json'}
+    roots={'Another Client.exe','Another Client.exe.config','AnotherClient.Accounts.dll','AnotherClient.Capture.dll','AnotherClient.Avatar.dll','AnotherClient.Discord.dll','AnotherClient.Registration.dll','AnotherClient.Moderation.dll','discord-presence.json','LEEME.txt','ac-player.json','distribution-components.json','remote-services.json','client-manifest.json'}
     capture={'scripts/capture/AnotherClientCapture.exe','scripts/capture/ScreenRecorderLib.LICENSE.txt','scripts/capture/ScreenRecorderLib.dll','scripts/capture/manifest.json'}
     with zipfile.ZipFile(args.archive) as archive:
         items=[item for item in archive.infolist() if not item.is_dir()]

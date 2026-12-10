@@ -53,6 +53,9 @@ namespace AnotherClient.Installer
                 File.WriteAllBytes(launcher,oldLauncher);File.WriteAllBytes(removal,oldRemoval);
                 ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval)).GetAwaiter().GetResult();
                 Check(File.ReadAllBytes(launcher).SequenceEqual(newLauncher)&&File.ReadAllBytes(removal).SequenceEqual(newRemoval),"verified handoff upgrades both old setup and old uninstaller");
+                byte[] icon=Encoding.UTF8.GetBytes("verified new embedded icon");
+                ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval),icon).GetAwaiter().GetResult();
+                Check(File.ReadAllBytes(Path.Combine(launcherRoot,"ac.ico")).SequenceEqual(icon),"verified update refreshes the existing shortcut icon");
                 File.Delete(removal);ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval)).GetAwaiter().GetResult();
                 Check(File.ReadAllBytes(removal).SequenceEqual(newRemoval),"current setup still repairs a missing uninstaller");
                 File.WriteAllText(removal,"foreign uninstaller");ClientStartupUpdates.RefreshInstalledLauncher(launcherRoot,newLauncher,ReleaseTrust.Hash(oldLauncher),newRemoval,ReleaseTrust.Hash(oldRemoval)).GetAwaiter().GetResult();

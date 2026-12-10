@@ -6,13 +6,15 @@ Los paquetes completos y el instalador se distribuyen mediante **GitHub Releases
 
 ## Versión actual
 
-El paquete actual es **alpha 1.5.19**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/alpha-1.5.19/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows.
+El paquete actual es **Prebeta 1.5.20**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.20/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows.
 
-Esta versión corrige el límite prematuro de inicialización que podía impedir abrir la interfaz en equipos lentos. Separa las etapas de arranque, conserva sus verificaciones y muestra errores más precisos en inglés. Consulta los detalles y límites de las pruebas en [arranque nativo](docs/arranque-nativo.md).
+Esta versión incluye el nuevo Home, el icono de la aplicación, mejoras en Messages, perfiles, avatares, anuncios, transiciones y sonidos. Al actualizar aplica una sola vez Lava Glow, nieve y luces navideñas, conservando el modo claro u oscuro. El idioma inicial se toma del idioma de interfaz de Windows; los cambios posteriores se guardan. Reduce Motion está desactivado inicialmente y conserva una activación manual previa.
+
+La actualización instala una carpeta de versión completa y verificada, sin mezclar recursos antiguos. Conserva los datos separados y migra el perfil cifrado de la dirección pública anterior cuando aún no existe un perfil para la dirección actual. Una sesión vigente sigue su validación normal con el servidor. Consulta [Prebeta 1.5.20](docs/prebeta-1.5.20.md).
 
 Incluye el cierre del juego al cerrar o terminar el cliente, el nombre de usuario nativo fijo en Ajustes y la confirmación del cambio de contraseña por el servidor. Conserva las correcciones de previews de avatar, R15, cabezas dinámicas, maquillaje y reparación completa de archivos faltantes o dañados desde un paquete firmado.
 
-El setup **1.0.7** añade un [desinstalador](docs/desinstalacion.md) con confirmación **Yes/No** en inglés. Se puede abrir desde Aplicaciones instaladas de Windows o el menú Inicio. Conserva la política del dispositivo que impide crear cuentas adicionales.
+El setup **1.0.8** actualiza también el icono del launcher y sus accesos directos. Conserva el [desinstalador](docs/desinstalacion.md) con confirmación **Yes/No** en inglés, disponible desde Aplicaciones instaladas o el menú Inicio.
 
 El instalador descarga el cliente completo, lo verifica y crea **Ac player** en el escritorio. Tanto ese acceso directo como el propio **Another Client.exe** comprueban las actualizaciones antes de cargar el cliente. Si hay una nueva versión, muestran **Updating Another Client...** durante la descarga, verificación e instalación y después abren la versión nueva.
 

@@ -14,7 +14,12 @@ namespace AnotherClient.Installer
                 string root=Path.GetFullPath(args[0]);Directory.CreateDirectory(root);
                 string launcher=ShellInstallation.InstallLauncher(root,CancellationToken.None);
                 if(ReleaseTrust.HashFile(launcher,CancellationToken.None)!=ReleaseTrust.HashFile(Assembly.GetExecutingAssembly().Location,CancellationToken.None))throw new Exception("Stable launcher copy differs.");
-                string icon=Path.Combine(root,"ac.ico");if(new FileInfo(icon).Length!=43002)throw new Exception("AC icon differs.");
+                string icon=Path.Combine(root,"ac.ico");
+                using(var embedded=Assembly.GetExecutingAssembly().GetManifestResourceStream("AnotherClient.Icon"))
+                using(var bytes=new MemoryStream()){
+                    embedded.CopyTo(bytes);
+                    if(ReleaseTrust.HashFile(icon,CancellationToken.None)!=ReleaseTrust.Hash(bytes.ToArray()))throw new Exception("AC icon differs.");
+                }
                 string link=Path.Combine(root,"Ac player.lnk");ShellInstallation.Shortcut(link,launcher,icon,root);
                 object shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));object shortcut=null;
                 try{
