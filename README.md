@@ -6,11 +6,13 @@ Los paquetes completos y el instalador se distribuyen mediante **GitHub Releases
 
 ## Versión actual
 
-El paquete actual es **Prebeta 1.5.20**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.20/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows.
+El paquete actual es **Prebeta 1.5.20 — Corrección 1**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.20-correction-1/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows.
+
+Esta corrección restaura Home detrás de los perfiles, los previews del avatar y los accesorios, añade el botón de regreso del editor y recupera el sonido al volver. También actualiza la foto junto al nombre al confirmar el avatar completo.
 
 Esta versión incluye el nuevo Home, el icono de la aplicación, mejoras en Messages, perfiles, avatares, anuncios, transiciones y sonidos. Al actualizar aplica una sola vez Lava Glow, nieve y luces navideñas, conservando el modo claro u oscuro. El idioma inicial se toma del idioma de interfaz de Windows; los cambios posteriores se guardan. Reduce Motion está desactivado inicialmente y conserva una activación manual previa.
 
-La actualización instala una carpeta de versión completa y verificada, sin mezclar recursos antiguos. Conserva los datos separados y migra el perfil cifrado de la dirección pública anterior cuando aún no existe un perfil para la dirección actual. Una sesión vigente sigue su validación normal con el servidor. Consulta [Prebeta 1.5.20](docs/prebeta-1.5.20.md).
+La actualización instala una carpeta de versión completa y verificada, sin mezclar recursos antiguos. Conserva los datos separados y migra el perfil cifrado de la dirección pública anterior cuando aún no existe un perfil para la dirección actual. Una sesión vigente sigue su validación normal con el servidor. Consulta [Prebeta 1.5.20 — Corrección 1](docs/prebeta-1.5.20-correction-1.md).
 
 Incluye el cierre del juego al cerrar o terminar el cliente, el nombre de usuario nativo fijo en Ajustes y la confirmación del cambio de contraseña por el servidor. Conserva las correcciones de previews de avatar, R15, cabezas dinámicas, maquillaje y reparación completa de archivos faltantes o dañados desde un paquete firmado.
 
