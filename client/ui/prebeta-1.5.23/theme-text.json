@@ -1,0 +1,153 @@
+{
+  "1759": {
+    "name": "AppUiModeStyleProvider",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas",
+      "No se pudo abrir el enlace. Inténtalo de nuevo."
+    ]
+  },
+  "2130": {
+    "name": "DeviceSettingsPageContent",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas",
+      "No se pudo guardar el tema. Inténtalo de nuevo."
+    ]
+  },
+  "3016": {
+    "name": "ThemeProvider",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas",
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  },
+  "4208": {
+    "name": "StyleProvider",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas",
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  },
+  "4287": {
+    "name": "useGeneratedRules",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  },
+  "6661": {
+    "name": "AppStyleProvider",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas",
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  },
+  "6778": {
+    "name": "StyleProvider",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas",
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  },
+  "17028": {
+    "name": "useSocialCountsActions",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  },
+  "17113": {
+    "name": "useProfileActions",
+    "utf8Strings": [
+      "Dinámico",
+      "Clásico",
+      "Polvo cósmico",
+      "Lima eléctrico",
+      "Energía cinética",
+      "Pop de píxeles",
+      "Congelación polar",
+      "Explosión de estrellas"
+    ]
+  }
+}
