@@ -6,13 +6,13 @@ Los paquetes completos y el instalador se distribuyen mediante **GitHub Releases
 
 ## Versión actual
 
-El paquete actual es **Prebeta 1.5.23**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.23/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows. También está disponible el [paquete ZIP completo](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.23/another.client.prebeta.1.5.23.zip).
+El paquete actual es **Prebeta 1.5.24**, sin cuentas ni sesiones incluidas. Descarga [AnotherClientSetup.exe](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.24/AnotherClientSetup.exe) y ejecútalo con tu usuario habitual de Windows. También está disponible el [paquete ZIP completo](https://github.com/chuletas123/another-client/releases/download/prebeta-1.5.24/another.client.prebeta.1.5.24.zip).
 
-Esta versión reúne el Home actualizado, las páginas de juegos, las transiciones de carga y la lista de amigos conectados primero, conservando sus mensajes de estado al desconectarse. Añade música de menú al 27% del volumen del cliente, con los recursos de audio integrados y cifrados. La música se detiene al ocultar o cerrar la ventana y se pausa al minimizar; permanece desactivada en login y partidas. También corrige los textos de temas que mostraban caracteres de codificación incorrectos.
+Esta versión integra las capturas de imagen y video en el cliente, con audio de la aplicación y un delineado arcoíris durante la grabación, sin botón flotante ni temporizador. Corrige Party vacío dentro de las partidas, el botón Chat de otros jugadores y la visualización de solicitudes y avisos. También incorpora la moderación dentro del cliente y corrige la música y los metadatos de experiencias fuera del catálogo inicial. Las solicitudes y la aplicación de sanciones requieren el backend compatible del VPS.
 
 Conserva las correcciones de perfiles, previews del avatar y accesorios, el botón de regreso del editor y el sonido al volver. Al actualizar aplica una sola vez Lava Glow, nieve y luces navideñas, conservando el modo claro u oscuro. El idioma inicial se toma del idioma de interfaz de Windows; los cambios posteriores se guardan. Reduce Motion está desactivado inicialmente y conserva una activación manual previa.
 
-La actualización instala una carpeta de versión completa y verificada, sin mezclar recursos antiguos. Conserva los datos separados y la migración del perfil cifrado de la dirección pública anterior cuando aún no existe un perfil para la dirección actual. Una sesión vigente sigue su validación normal con el servidor. Consulta [las notas de Prebeta 1.5.23](docs/prebeta-1.5.23.md).
+La actualización instala una carpeta de versión completa y verificada, sin mezclar recursos antiguos. Conserva los datos separados y la migración del perfil cifrado de la dirección pública anterior cuando aún no existe un perfil para la dirección actual. Una sesión vigente sigue su validación normal con el servidor. Consulta [las notas de Prebeta 1.5.24](docs/prebeta-1.5.24.md).
 
 El setup **1.0.8** mantiene el icono del launcher y los accesos directos. Incluye el [desinstalador](docs/desinstalacion.md), disponible desde Aplicaciones instaladas o el menú Inicio.
 
